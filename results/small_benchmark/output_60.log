@@ -8,28 +8,27 @@ Split K: 7
 Sparsity: 60%
 ================================
 
-Generated sparse matrix: 1024 x 2048 with 838861 non-zeros (60.00% sparsity)
+Generated sparse matrix: 1024 x 2048 with 838951 non-zeros (Zero Ratio: 60.00%)
 
 --- Testing DASP ---
 DASP Results:
-  Preprocessing time: 1.3090 ms
-  Execution time: 0.0903 ms
-  Total time: 163.1945 ms
-  Performance: 18.5730 GFlop/s
-  Bandwidth: 69.7850 GB/s
+  Preprocessing time: 2.2220 ms
+  Execution time: 0.0833 ms
+  Total time: 157.1770 ms
+  Performance: 20.1424 GFlop/s
+  Bandwidth: 75.5257 GB/s
 
 --- Testing cuSPARSE ---
 cuSPARSE Results:
-  Preprocessing time: 3.2240 ms
-  Execution time: 0.0972 ms
-  Total time: 113.0269 ms
-  Performance: 17.2571 GFlop/s
-  Bandwidth: 51.8768 GB/s
+  Preprocessing time: 3.7040 ms
+  Execution time: 0.0125 ms
+  Total time: 23.5507 ms
+  Performance: 134.6199 GFlop/s
+  Bandwidth: 404.6815 GB/s
 
 --- Verification ---
-Error at position 31: 18.781250 vs 18.796875 (diff: 0.015625)
-? Results do not match!
+? Results match within tolerance
 
 --- Performance Comparison ---
-DASP vs cuSPARSE Speedup: 1.08x
-DASP vs cuSPARSE GFLOPS ratio: 1.08x
+DASP vs cuSPARSE Speedup: 0.15x
+DASP vs cuSPARSE GFLOPS ratio: 0.15x

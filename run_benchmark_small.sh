@@ -54,21 +54,22 @@ for sparsity in "${SPARSITIES[@]}"; do
     if [ $? -eq 0 ]; then
         echo "? Test completed successfully"
         
-        # 从输出中提取性能数据
-        dasp_pre=$(grep "Preprocessing time:" "output_${sparsity}.log" | grep "DASP Results" -A 10 | grep "Preprocessing time:" | awk '{print $3}' | head -1)
-        dasp_exec=$(grep "Execution time:" "output_${sparsity}.log" | grep "DASP Results" -A 10 | grep "Execution time:" | awk '{print $3}' | head -1)
-        dasp_total=$(grep "Total time:" "output_${sparsity}.log" | grep "DASP Results" -A 10 | grep "Total time:" | awk '{print $3}' | head -1)
-        dasp_gflops=$(grep "Performance:" "output_${sparsity}.log" | grep "DASP Results" -A 10 | grep "Performance:" | awk '{print $2}' | head -1)
-        dasp_bandwidth=$(grep "Bandwidth:" "output_${sparsity}.log" | grep "DASP Results" -A 10 | grep "Bandwidth:" | awk '{print $2}' | head -1)
-        
-        cu_pre=$(grep "Preprocessing time:" "output_${sparsity}.log" | grep "cuSPARSE Results" -A 10 | grep "Preprocessing time:" | awk '{print $3}' | head -1)
-        cu_exec=$(grep "Execution time:" "output_${sparsity}.log" | grep "cuSPARSE Results" -A 10 | grep "Execution time:" | awk '{print $3}' | head -1)
-        cu_total=$(grep "Total time:" "output_${sparsity}.log" | grep "cuSPARSE Results" -A 10 | grep "Total time:" | awk '{print $3}' | head -1)
-        cu_gflops=$(grep "Performance:" "output_${sparsity}.log" | grep "cuSPARSE Results" -A 10 | grep "Performance:" | awk '{print $2}' | head -1)
-        cu_bandwidth=$(grep "Bandwidth:" "output_${sparsity}.log" | grep "cuSPARSE Results" -A 10 | grep "Bandwidth:" | awk '{print $2}' | head -1)
-        
-        speedup=$(grep "Speedup:" "output_${sparsity}.log" | awk '{print $4}' | head -1)
-        gflops_ratio=$(grep "GFLOPS ratio:" "output_${sparsity}.log" | awk '{print $4}' | head -1)
+        # 从输出中提取性能数据（在对应结果区块内解析）
+        dasp_pre=$(awk '/^DASP Results:/{f=1;next} f && /Preprocessing time:/{print $3; f=0}' "output_${sparsity}.log")
+        dasp_exec=$(awk '/^DASP Results:/{f=1;next} f && /Execution time:/{print $3; f=0}' "output_${sparsity}.log")
+        dasp_total=$(awk '/^DASP Results:/{f=1;next} f && /Total time:/{print $3; f=0}' "output_${sparsity}.log")
+        dasp_gflops=$(awk '/^DASP Results:/{f=1;next} f && /Performance:/{print $2; f=0}' "output_${sparsity}.log")
+        dasp_bandwidth=$(awk '/^DASP Results:/{f=1;next} f && /Bandwidth:/{print $2; f=0}' "output_${sparsity}.log")
+
+        cu_pre=$(awk '/^cuSPARSE Results:/{f=1;next} f && /Preprocessing time:/{print $3; f=0}' "output_${sparsity}.log")
+        cu_exec=$(awk '/^cuSPARSE Results:/{f=1;next} f && /Execution time:/{print $3; f=0}' "output_${sparsity}.log")
+        cu_total=$(awk '/^cuSPARSE Results:/{f=1;next} f && /Total time:/{print $3; f=0}' "output_${sparsity}.log")
+        cu_gflops=$(awk '/^cuSPARSE Results:/{f=1;next} f && /Performance:/{print $2; f=0}' "output_${sparsity}.log")
+        cu_bandwidth=$(awk '/^cuSPARSE Results:/{f=1;next} f && /Bandwidth:/{print $2; f=0}' "output_${sparsity}.log")
+
+        # Speedup/GFLOPS Ratio（去掉末尾x）
+        speedup=$(awk '/Speedup:/{print $(NF)}' "output_${sparsity}.log" | tr -d 'x')
+        gflops_ratio=$(awk '/GFLOPS ratio:/{print $(NF)}' "output_${sparsity}.log" | tr -d 'x')
         
         # 写入CSV文件
         echo "${M},${K},${BATCH_SIZE},${SPLIT_K},${sparsity},${dasp_pre},${dasp_exec},${dasp_total},${dasp_gflops},${dasp_bandwidth},${cu_pre},${cu_exec},${cu_total},${cu_gflops},${cu_bandwidth},${speedup},${gflops_ratio}" >> $RESULT_FILE

@@ -1127,8 +1127,17 @@ __host__ void spmv_all(char *filename, MAT_VAL_TYPE *csrValA, MAT_PTR_TYPE *csrR
     cudaFuncSetAttribute(dasp_spmv<1>, cudaFuncAttributePreferredSharedMemoryCarveout, carveout);
     cudaFuncSetAttribute(dasp_spmv<2>, cudaFuncAttributePreferredSharedMemoryCarveout, carveout);
     cudaFuncSetAttribute(dasp_spmv<4>, cudaFuncAttributePreferredSharedMemoryCarveout, carveout);
+    double warmup_ms = 0.0;
+    double measure_ms = 0.0;
+    int warmup_iters_report = 0;
+    int measure_iters_report = 0;
+
     if (rowloop == 1)
     {
+        warmup_iters_report = 100;
+        measure_iters_report = 1000;
+        struct timeval wt1, wt2;
+        gettimeofday(&wt1, NULL);
         for (int i = 0; i < 100; ++i)
         {
             dasp_spmv<1><<<BlockNum_all, ThreadNum_all>>>(dX_val, dY_val, 
@@ -1140,6 +1149,8 @@ __host__ void spmv_all(char *filename, MAT_VAL_TYPE *csrValA, MAT_PTR_TYPE *csrR
                                                     fill0_nnz_short13, fill0_nnz_short34, fill0_nnz_short22);
         }
         cudaDeviceSynchronize();
+        gettimeofday(&wt2, NULL);
+        warmup_ms = (wt2.tv_sec - wt1.tv_sec) * 1000.0 + (wt2.tv_usec - wt1.tv_usec) / 1000.0;
         gettimeofday(&t1, NULL);
         for (int i = 0; i < 1000; ++i)
         {    
@@ -1153,10 +1164,15 @@ __host__ void spmv_all(char *filename, MAT_VAL_TYPE *csrValA, MAT_PTR_TYPE *csrR
         }
         cudaDeviceSynchronize();
         gettimeofday(&t2, NULL);
+        measure_ms = (t2.tv_sec - t1.tv_sec) * 1000.0 + (t2.tv_usec - t1.tv_usec) / 1000.0;
 
     }
     else if (rowloop == 2)
     {
+        warmup_iters_report = 100;
+        measure_iters_report = 1000;
+        struct timeval wt1, wt2;
+        gettimeofday(&wt1, NULL);
         for (int i = 0; i < 100; ++i)
         {
             dasp_spmv<2><<<BlockNum_all, ThreadNum_all>>>(dX_val, dY_val, 
@@ -1168,6 +1184,8 @@ __host__ void spmv_all(char *filename, MAT_VAL_TYPE *csrValA, MAT_PTR_TYPE *csrR
                                                     fill0_nnz_short13, fill0_nnz_short34, fill0_nnz_short22);
         }
         cudaDeviceSynchronize();
+        gettimeofday(&wt2, NULL);
+        warmup_ms = (wt2.tv_sec - wt1.tv_sec) * 1000.0 + (wt2.tv_usec - wt1.tv_usec) / 1000.0;
         gettimeofday(&t1, NULL);
         for (int i = 0; i < 1000; ++i)
         {    
@@ -1181,9 +1199,14 @@ __host__ void spmv_all(char *filename, MAT_VAL_TYPE *csrValA, MAT_PTR_TYPE *csrR
         }
         cudaDeviceSynchronize();
         gettimeofday(&t2, NULL);
+        measure_ms = (t2.tv_sec - t1.tv_sec) * 1000.0 + (t2.tv_usec - t1.tv_usec) / 1000.0;
     }
     else
     {
+        warmup_iters_report = 100;
+        measure_iters_report = 1000;
+        struct timeval wt1, wt2;
+        gettimeofday(&wt1, NULL);
         for (int i = 0; i < 100; ++i)
         {
             dasp_spmv<4><<<BlockNum_all, ThreadNum_all>>>(dX_val, dY_val, 
@@ -1195,6 +1218,8 @@ __host__ void spmv_all(char *filename, MAT_VAL_TYPE *csrValA, MAT_PTR_TYPE *csrR
                                                     fill0_nnz_short13, fill0_nnz_short34, fill0_nnz_short22);
         }
         cudaDeviceSynchronize();
+        gettimeofday(&wt2, NULL);
+        warmup_ms = (wt2.tv_sec - wt1.tv_sec) * 1000.0 + (wt2.tv_usec - wt1.tv_usec) / 1000.0;
         
         gettimeofday(&t1, NULL);
         for (int i = 0; i < 1000; ++i)
@@ -1209,12 +1234,20 @@ __host__ void spmv_all(char *filename, MAT_VAL_TYPE *csrValA, MAT_PTR_TYPE *csrR
         }
         cudaDeviceSynchronize();
         gettimeofday(&t2, NULL);
+        measure_ms = (t2.tv_sec - t1.tv_sec) * 1000.0 + (t2.tv_usec - t1.tv_usec) / 1000.0;
     }
 
     *dasp_time = ((t2.tv_sec - t1.tv_sec) * 1000.0 + (t2.tv_usec - t1.tv_usec) / 1000.0) / 1000; 
     *dasp_gflops = (double)((long)nnzA * 2) / (*dasp_time * 1e6);
     *dasp_bandwidth = (double)data_X / (*dasp_time * 1e6);
     double dasp_bandwidth2 = (double)data_X2 / (*dasp_time * 1e6);
+    {
+        double per_iter_ms = measure_iters_report > 0 ? (measure_ms / (double)measure_iters_report) : 0.0;
+        printf("  [DASP Precision] input: FP16, accum: FP16\n");
+        printf("  [DASP Timing] preprocess_total: %.4f ms\n", *dasp_pre);
+        printf("  [DASP Timing] warmup_iters: %d, warmup_total: %.4f ms\n", warmup_iters_report, warmup_ms);
+        printf("  [DASP Timing] measure_iters: %d, total: %.4f ms, per_iter: %.6f ms\n", measure_iters_report, measure_ms, per_iter_ms);
+    }
     // printf("DASP: %8.4lf ms, %8.4lf GFlop/s, %9.4lf GB/s, %9.4lf GB/s\n", dasp_time, dasp_gflops, dasp_bandwidth1, dasp_bandwidth2);
 
     cudaMemcpy(Y_val, dY_val, sizeof(MAT_VAL_TYPE) * rowA, cudaMemcpyDeviceToHost);
