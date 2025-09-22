@@ -1,0 +1,3 @@
+M,K,Batch_Size,Split_K,Sparsity,DASP_Pre_Time,DASP_Exec_Time,DASP_Total_Time,DASP_GFLOPS,DASP_Bandwidth,cuSPARSE_Pre_Time,cuSPARSE_Exec_Time,cuSPARSE_Total_Time,cuSPARSE_GFLOPS,cuSPARSE_Bandwidth,Speedup,GFLOPS_Ratio
+8192,29568,1,7,40,,,,,,,,,,,Speedup:,GFLOPS
+8192,29568,1,7,60,,,,,,,,,,,Speedup:,GFLOPS

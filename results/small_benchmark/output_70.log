@@ -1,0 +1,35 @@
+DASP Fixed-Size Matrix Multiplication Benchmark
+===============================================
+
+=== Benchmark Configuration ===
+Matrix Size: 1024 x 2048
+Batch Size: 1
+Split K: 7
+Sparsity: 70%
+================================
+
+Generated sparse matrix: 1024 x 2048 with 629146 non-zeros (70.00% sparsity)
+
+--- Testing DASP ---
+DASP Results:
+  Preprocessing time: 2.2840 ms
+  Execution time: 0.0766 ms
+  Total time: 144.6186 ms
+  Performance: 16.4332 GFlop/s
+  Bandwidth: 61.8387 GB/s
+
+--- Testing cuSPARSE ---
+cuSPARSE Results:
+  Preprocessing time: 3.8010 ms
+  Execution time: 0.0674 ms
+  Total time: 82.2095 ms
+  Performance: 18.6762 GFlop/s
+  Bandwidth: 56.1807 GB/s
+
+--- Verification ---
+Error at position 40: 13.843750 vs 13.859375 (diff: 0.015625)
+? Results do not match!
+
+--- Performance Comparison ---
+DASP vs cuSPARSE Speedup: 0.88x
+DASP vs cuSPARSE GFLOPS ratio: 0.88x
